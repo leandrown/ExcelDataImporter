@@ -42,19 +42,16 @@ architecture, structured logging, health checks, and automated tests.
 ## Project Structure
 
 ```
-src/
-├── ExcelDataImporter.API             → Controllers, Program.cs, health checks
-├── ExcelDataImporter.Application      → Services, DTOs, Helpers
-├── ExcelDataImporter.Domain           → Entities, Enums, Validators (business rules)
-└── ExcelDataImporter.Infrastructure   → EF Core, DbContext, Repositories
-
-tests/
-└── ExcelDataImporter.Tests
-    ├── Domain/Validators               → Unit tests for business validation rules
-    ├── Application/Services            → Unit tests for the import service (mocked)
-    └── TestHelpers                     → Shared test data builders
-
-scripts/                                → PowerShell automation scripts
+ExcelDataImporter.API              → Controllers, Program.cs, health checks
+ExcelDataImporter.Application      → Services, DTOs, Helpers
+ExcelDataImporter.Domain           → Entities, Enums, Validators (business rules)
+ExcelDataImporter.Infrastructure   → EF Core, DbContext, Repositories
+ExcelDataImporter.Tests
+├── Domain/Validators              → Unit tests for business validation rules
+├── Application/Services           → Unit tests for the import service (mocked)
+└── TestHelpers                    → Shared test data builders
+backup-database.ps1                → PowerShell: database backup
+trigger-import.ps1                 → PowerShell: trigger an import via the API
 ```
 
 ---
@@ -79,8 +76,8 @@ scripts/                                → PowerShell automation scripts
 2. Configure the connection string using **User Secrets** (recommended for local development)
 
    ```
-   dotnet user-secrets init --project src/ExcelDataImporter.API
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVER;Database=ExcelDataImporterDb;User Id=sa;Password=***REMOVED_PASSWORD***;Persist Security Info=True;Encrypt=True;TrustServerCertificate=True;" --project src/ExcelDataImporter.API
+   dotnet user-secrets init --project ExcelDataImporter.API
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVER;Database=ExcelDataImporterDb;User Id=sa;Password=YOUR_PASSWORD;Persist Security Info=True;Encrypt=True;TrustServerCertificate=True;" --project ExcelDataImporter.API
    ```
 
    > The connection string is intentionally **not** stored in `appsettings.Development.json`.
@@ -89,13 +86,13 @@ scripts/                                → PowerShell automation scripts
 3. Apply migrations
 
    ```
-   dotnet ef database update --project src/ExcelDataImporter.Infrastructure --startup-project src/ExcelDataImporter.API
+   dotnet ef database update --project ExcelDataImporter.Infrastructure --startup-project ExcelDataImporter.API
    ```
 
 4. Run the API
 
    ```
-   dotnet run --project src/ExcelDataImporter.API
+   dotnet run --project ExcelDataImporter.API
    ```
 
 5. The API opens automatically in the **Scalar** documentation UI:
@@ -138,7 +135,7 @@ The test suite covers:
 Logging is handled by **Serilog**, writing to both the console and a rolling daily file:
 
 ```
-src/ExcelDataImporter.API/Logs/excel-importer-YYYYMMDD.log
+ExcelDataImporter.API/Logs/excel-importer-YYYYMMDD.log
 ```
 
 Log configuration (minimum levels, sinks, retention) lives in `appsettings.json` /
@@ -163,13 +160,13 @@ conventions used in containerized environments:
 ### Backup database
 
 ```
-scripts/backup-database.ps1
+./backup-database.ps1
 ```
 
 ### Trigger import via API
 
 ```
-scripts/trigger-import.ps1 -FilePath "data.xlsx" -ApiUrl "https://localhost:5001"
+./trigger-import.ps1 -FilePath "data.xlsx" -ApiUrl "https://localhost:5001"
 ```
 
 ---
